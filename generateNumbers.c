@@ -1,7 +1,6 @@
 #include "generateNumbers.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 
 int generateSingleNumber(int minVal, int maxVal)
 {

@@ -11,3 +11,4 @@ int generateFileWithNumbers(
     int minVal,
     int maxVal
 );
+int generateAllTestFiles(int fullRegenerate);

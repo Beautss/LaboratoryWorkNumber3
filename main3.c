@@ -5,33 +5,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 #define INPUT_BUF_SIZE 1024
 
 #define INPUT_OK 0
 #define INPUT_EOF 1
+#define INPUT_TOO_LONG 2
 
-static int generateAllTestFiles(int fullRegenerate)
-{
-    if (generateFileWithNumbers("testGenerate.txt", 1000, -1000, 1000) != GEN_SUCCESS) {
-        return 1;
-    }
+int readLine(char *buf, int size);
+int getMenuChoice(void);
+void printStack(const Stack *stack);
+void handleManualInput(Stack *stack);
+int askRepeat(void);
 
-    if (fullRegenerate) {
-        if (generateFileWithNumbers("test100.txt", 100, 0, 200) != GEN_SUCCESS ||
-            generateFileWithNumbers("test1000.txt", 1000, 0, 3000) != GEN_SUCCESS ||
-            generateFileWithNumbers("test5000.txt", 5000, -5000, 10000) != GEN_SUCCESS ||
-            generateFileWithNumbers("test10000.txt", 10000, -2000, 10000) != GEN_SUCCESS ||
-            generateFileWithNumbers("test50000.txt", 50000, -16000, 16000) != GEN_SUCCESS) {
-            return 1;
-        }
-    }
-
-    return 0;
-}
-
-static int readLine(char *buf, int size)
+int readLine(char *buf, int size)
 {
     char *nl = NULL;
     int ch = 0;
@@ -43,14 +30,14 @@ static int readLine(char *buf, int size)
     nl = strchr(buf, '\n');
     if (nl != NULL) {
         *nl = '\0';
-    } else {
-        while ((ch = fgetc(stdin)) != '\n' && ch != EOF) {}
+        return INPUT_OK;
     }
 
-    return INPUT_OK;
+    while ((ch = fgetc(stdin)) != '\n' && ch != EOF) {}
+    return INPUT_TOO_LONG;
 }
 
-static int getMenuChoice(void)
+int getMenuChoice(void)
 {
     char buf[64] = "";
     int idx = 0;
@@ -87,7 +74,7 @@ static int getMenuChoice(void)
     }
 }
 
-static void printStack(const Stack *stack)
+void printStack(const Stack *stack)
 {
     const Node *curr = stack->top;
 
@@ -99,7 +86,7 @@ static void printStack(const Stack *stack)
     fputs("NULL\n", stdout);
 }
 
-static void handleManualInput(Stack *stack)
+void handleManualInput(Stack *stack)
 {
     char inputBuf[INPUT_BUF_SIZE] = "";
     int status = INPUT_OK;
@@ -128,18 +115,23 @@ static void handleManualInput(Stack *stack)
     }
 }
 
-static int askRepeat(void)
+int askRepeat(void)
 {
     char buf[64] = "";
     int idx = 0;
+    int status = INPUT_OK;
     char ch = '\0';
 
     while (1) {
         fputs("\nПродолжить работу? (t/f): ", stdout);
-        if (readLine(buf, sizeof(buf)) == INPUT_EOF) {
+        status = readLine(buf, sizeof(buf));
+        if (status == INPUT_EOF) {
             return 0;
         }
-
+        if (status == INPUT_TOO_LONG) {
+            fputs("Ошибка: введите только 't' или 'f'\n", stderr);
+            continue;
+        }
         idx = 0;
         while (isspace((unsigned char)buf[idx])) {
             idx = idx + 1;
@@ -166,7 +158,6 @@ int main(void)
     int choice = 0;
     int run = 1;
 
-    srand((unsigned int)time(NULL));
     initStack(&myStack);
 
     if (generateAllTestFiles(0) != 0) {

@@ -74,3 +74,20 @@ void freeStack(Stack *stack)
         pop(stack, &dummy);
     }
 }
+
+int peek(const Stack *stack, int *outValue) 
+{
+    if (stack == NULL || outValue == NULL) 
+    {
+        return STACK_ERR_ARGS;
+    }
+
+    if (isEmpty(stack)) 
+    {
+        return STACK_ERR_EMPTY;
+    }
+
+    *outValue = stack->top->data;
+    return STACK_SUCCESS;
+
+}

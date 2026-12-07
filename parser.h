@@ -1,5 +1,3 @@
-#define PARSER_H
-
 #include "stack.h"
 
 #define PARSE_OK 0

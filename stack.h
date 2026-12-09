@@ -1,3 +1,6 @@
+#ifndef STACK_H
+#define STACK_H
+
 #define STACK_SUCCESS 0
 #define STACK_ERR_MEM 1
 #define STACK_ERR_EMPTY 2
@@ -19,3 +22,5 @@ int push(Stack *stack, int value);
 int pop(Stack *stack, int *outValue);
 void freeStack(Stack *stack);
 int peek(const Stack *stack, int *outValue);
+
+#endif

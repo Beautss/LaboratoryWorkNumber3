@@ -1,6 +1,7 @@
 #include "generateNumbers.h"
 #include "parser.h"
 #include "stack.h"
+#include "insertionSort.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,6 +18,9 @@ int getMenuChoice(void);
 void printStack(const Stack *stack);
 void handleManualInput(Stack *stack);
 int askRepeat(void);
+int getSortChoice(void);
+void showInsertionSort(Stack *stack);
+void handleSortMenu(Stack *stack);
 
 int readLine(char *buf, int size)
 {
@@ -33,7 +37,7 @@ int readLine(char *buf, int size)
         return INPUT_OK;
     }
 
-    while ((ch = fgetc(stdin)) != '\n' && ch != EOF) {}
+    while ((ch = getchar()) != '\n' && ch != EOF) {}
     return INPUT_TOO_LONG;
 }
 
@@ -74,16 +78,80 @@ int getMenuChoice(void)
     }
 }
 
+int getSortChoice(void)
+{
+    char buf[64] = "";
+    int idx = 0;
+    int choice = 0;
+
+    while(1) 
+    {
+        fputs("\nСпособ сортировки:\n", stdout);
+        fputs("1 - Сортировка вставками\n", stdout);
+        fputs("2 - Сортировка слиянием\n", stdout);
+        fputs("Ваш выбор: ", stdout);
+
+        if (readLine(buf, sizeof(buf)) == INPUT_EOF) 
+        {
+            return -1;
+        }
+
+        idx = 0;
+        while (isspace((unsigned char)buf[idx])) {
+            idx = idx + 1;
+        }
+
+        if (isdigit((unsigned char)buf[idx])) {
+            choice = buf[idx] - '0';
+            idx = idx + 1;
+            while (isspace((unsigned char)buf[idx])) {
+                idx = idx + 1;
+            }
+            if (buf[idx] == '\0' && (choice == 1 || choice == 2)) {
+                return choice;
+            }
+        }
+
+        fputs("Ошибка: введите 1 или 2\n", stderr);
+        choice = 0;
+    }
+}
+
 void printStack(const Stack *stack)
 {
     const Node *curr = stack->top;
 
-    printf("Загружено в стек (%d шт.): ", stack->size);
     while (curr != NULL) {
         printf("%d -> ", curr->data);
         curr = curr->next;
     }
     fputs("NULL\n", stdout);
+}
+
+void showInsertionSort(Stack *stack)
+{
+    int status = SORT_SUCCESS;
+
+    if (stack == NULL) {
+        return;
+    }
+
+    fputs("До сортировки: ", stdout);
+    printStack(stack);
+
+    status = insertionSortStack(stack);
+
+    if (status == SORT_ERR_ARGS) {
+        fputs("Ошибка сортировки: некорректный указатель на стек\n", stderr);
+        return;
+    }
+    if (status == SORT_ERR_MEM) {
+        fputs("Ошибка сортировки: не хватило оперативной памяти\n", stderr);
+        return;
+    }
+
+    fputs("После сортировки: ", stdout);
+    printStack(stack);
 }
 
 void handleManualInput(Stack *stack)
@@ -111,7 +179,25 @@ void handleManualInput(Stack *stack)
         fputs("Ошибка: не хватило оперативной памяти\n", stderr);
     } else {
         printStack(stack);
+        handleSortMenu(stack);
         freeStack(stack);
+    }
+}
+
+void handleSortMenu(Stack *stack) 
+{
+    int sortChoice = getSortChoice();
+
+    if(sortChoice == -1) {
+        fputs("\nКонец ввода. EOF", stderr);
+        return;
+    }
+
+    if (sortChoice == 1) {
+        showInsertionSort(stack);
+    }
+    else if (sortChoice == 2) {
+        fputs("абоба\n", stdout);
     }
 }
 
@@ -155,11 +241,12 @@ int askRepeat(void)
 int main(void)
 {
     Stack myStack;
+    Stack s;
     int choice = 0;
     int run = 1;
 
     initStack(&myStack);
-
+    initStack(&s);
     if (generateAllTestFiles(0) != 0) {
         fputs("Ошибка: не удалось создать testGenerate.txt\n", stderr);
         return EXIT_FAILURE;

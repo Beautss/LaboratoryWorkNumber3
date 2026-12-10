@@ -3,6 +3,7 @@
 #include "stack.h"
 #include "insertionSort.h"
 #include "mergeSort.h"
+#include "filemanager.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -54,6 +55,7 @@ int getMenuChoice(void)
         fputs("\nЧто вы хотите сделать?\n", stdout);
         fputs("1 - Ввести числа вручную в стек\n", stdout);
         fputs("2 - Перегенерировать все тестовые файлы\n", stdout);
+        fputs("3 - Провести бенчмарк и сохранить как csv\n", stdout);
         fputs("Ваш выбор: ", stdout);
 
         if (readLine(buf, sizeof(buf)) == INPUT_EOF) {
@@ -71,7 +73,7 @@ int getMenuChoice(void)
             while (isspace((unsigned char)buf[idx])) {
                 idx = idx + 1;
             }
-            if (buf[idx] == '\0' && (choice == 1 || choice == 2)) {
+            if (buf[idx] == '\0' && (choice >= 1 && choice <= 3)) {
                 return choice;
             }
         }
@@ -290,17 +292,25 @@ int main(void)
 
         if (choice == 1) {
             handleManualInput(&myStack);
-        } else if (choice == 2) {
+        } 
+        else if (choice == 2) {
             if (generateAllTestFiles(1) != 0) {
                 fputs("Ошибка при генерации тестовых файлов\n", stderr);
                 freeStack(&myStack);
                 return EXIT_FAILURE;
             }
-}
+            else if (choice == 3) {
+            if (runBenchmarkToCsv("results.csv") != FM_SUCCESS) {
+                fputs("Ошибка при проведении замеров или записи в csv\n", stderr);
+                freeStack(&myStack);
+                return EXIT_FAILURE;
+            }
+            fputs("Готово!\n", stdout);
+            }
 
         run = askRepeat();
+        }
     }
-
     freeStack(&myStack);
     return EXIT_SUCCESS;
 }

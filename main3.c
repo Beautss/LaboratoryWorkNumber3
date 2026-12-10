@@ -2,6 +2,8 @@
 #include "parser.h"
 #include "stack.h"
 #include "insertionSort.h"
+#include "mergeSort.h"
+
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,6 +23,7 @@ int askRepeat(void);
 int getSortChoice(void);
 void showInsertionSort(Stack *stack);
 void handleSortMenu(Stack *stack);
+void showMergeSort(Stack *stack);
 
 int readLine(char *buf, int size)
 {
@@ -154,6 +157,32 @@ void showInsertionSort(Stack *stack)
     printStack(stack);
 }
 
+void showMergeSort(Stack *stack)
+{
+    int status = MERGE_SUCCESS;
+
+    if (stack == NULL) {
+        return;
+    }
+
+    fputs("До сортировки: ", stdout);
+    printStack(stack);
+
+    status = mergeSortStack(stack);
+
+    if (status == MERGE_ERR_ARGS) {
+        fputs("Ошибка сортировки: некорректный указатель на стек\n", stderr);
+        return;
+    }
+    if (status == MERGE_ERR_MEM) {
+        fputs("Ошибка сортировки: не хватило оперативной памяти\n", stderr);
+        return;
+    }
+
+    fputs("После сортировки: ", stdout);
+    printStack(stack);
+}
+
 void handleManualInput(Stack *stack)
 {
     char inputBuf[INPUT_BUF_SIZE] = "";
@@ -197,7 +226,7 @@ void handleSortMenu(Stack *stack)
         showInsertionSort(stack);
     }
     else if (sortChoice == 2) {
-        fputs("абоба\n", stdout);
+        showMergeSort(stack);
     }
 }
 

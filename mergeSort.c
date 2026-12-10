@@ -19,6 +19,13 @@ int splitStack(Stack *source, Stack *left, Stack *right)
                 return MERGE_ERR_MEM;
             }
             turn = 1;
+        } else {
+            if (push(right, val) != STACK_SUCCESS) {
+                freeStack(left);
+                freeStack(right);
+                return MERGE_ERR_MEM;
+            }
+            turn = 0;
         }
     }
 

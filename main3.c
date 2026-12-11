@@ -299,17 +299,18 @@ int main(void)
                 freeStack(&myStack);
                 return EXIT_FAILURE;
             }
-            else if (choice == 3) {
+        }
+        else if (choice == 3) {      
+            fputs("Загрузка...\n", stderr);
+            fputs("Это может занять некоторое время\n", stderr);
             if (runBenchmarkToCsv("results.csv") != FM_SUCCESS) {
                 fputs("Ошибка при проведении замеров или записи в csv\n", stderr);
                 freeStack(&myStack);
                 return EXIT_FAILURE;
             }
             fputs("Готово!\n", stdout);
-            }
-
-        run = askRepeat();
         }
+        run = askRepeat();
     }
     freeStack(&myStack);
     return EXIT_SUCCESS;

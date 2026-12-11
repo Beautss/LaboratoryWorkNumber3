@@ -28,4 +28,52 @@ int loadStackFromFile(const char *fileName, Stack *stack)
 
 int runBenchmarkToCsv(const char *csvFileName)
 {
+    const char *files[5] = {
+        "test100.txt", "test1000.txt", "test5000.txt",
+        "test10000.txt", "test50000.txt"
+    };
+    const int sizes[5] = {100, 1000, 5000, 10000, 50000};
+    FILE *csv = NULL;
+    Stack st;
+    clock_t t0 = 0;
+    double msIns = 0.0;
+    double msMrg = 0.0;
+    int i = 0;
+
+    if (generateAllTestFiles(1) != 0) {
+        return FM_ERR_FILE;
+    }
+
+    csv = fopen(csvFileName, "w");
+    if (csv == NULL) {
+        return FM_ERR_FILE;
+    }
+
+    fprintf(csv, "Size;InsertionSort_ms;MergeSort_ms\n");
+    initStack(&st);
+
+    for (i = 0; i < 5; i = i + 1) {
+        if (loadStackFromFile(files[i], &st) != FM_SUCCESS) {
+            fclose(csv);
+            return FM_ERR_FILE;
+        }
+        t0 = clock();
+        insertionSortStack(&st);
+        msIns = ((double)(clock() - t0) * 1000.0) / CLOCKS_PER_SEC;
+        freeStack(&st);
+
+        if (loadStackFromFile(files[i], &st) != FM_SUCCESS) {
+            fclose(csv);
+            return FM_ERR_FILE;
+        }
+        t0 = clock();
+        mergeSortStack(&st);
+        msMrg = ((double)(clock() - t0) * 1000.0) / CLOCKS_PER_SEC;
+        freeStack(&st);
+
+        fprintf(csv, "%d;%.3f;%.3f\n", sizes[i], msIns, msMrg);
+    }
+
+    fclose(csv);
+    return FM_SUCCESS;
 }

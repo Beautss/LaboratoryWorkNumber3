@@ -36,8 +36,8 @@ int runBenchmarkToCsv(const char *csvFileName)
     FILE *csv = NULL;
     Stack st;
     clock_t t0 = 0;
-    double msIns = 0.0;
-    double msMrg = 0.0;
+    long msIns = 0;
+    long msMrg = 0;
     int i = 0;
 
     if (generateAllTestFiles(1) != 0) {
@@ -59,7 +59,7 @@ int runBenchmarkToCsv(const char *csvFileName)
         }
         t0 = clock();
         insertionSortStack(&st);
-        msIns = ((double)(clock() - t0) * 1000.0) / CLOCKS_PER_SEC;
+        msIns = ((long)(clock() - t0) * 1000L) / CLOCKS_PER_SEC;
         freeStack(&st);
 
         if (loadStackFromFile(files[i], &st) != FM_SUCCESS) {
@@ -68,12 +68,37 @@ int runBenchmarkToCsv(const char *csvFileName)
         }
         t0 = clock();
         mergeSortStack(&st);
-        msMrg = ((double)(clock() - t0) * 1000.0) / CLOCKS_PER_SEC;
+        msMrg = ((long)(clock() - t0) * 1000L) / CLOCKS_PER_SEC;
         freeStack(&st);
 
-        fprintf(csv, "%d;%.3f;%.3f\n", sizes[i], msIns, msMrg);
+        fprintf(csv, "%d;%ld;%ld\n", sizes[i], msIns, msMrg);
     }
 
     fclose(csv);
+    return FM_SUCCESS;
+}
+
+int saveStackToFile(const char *fileName, const Stack *stack, const char *mode)
+{
+    FILE *file = NULL;
+    const Node *curr = NULL;
+
+    if (fileName == NULL || stack == NULL || mode == NULL) {
+        return FM_ERR_FILE;
+    }
+
+    file = fopen(fileName, mode);
+    if (file == NULL) {
+        return FM_ERR_FILE;
+    }
+
+    curr = stack->top;
+    while (curr != NULL) {
+        fprintf(file, "%d ", curr->data);
+        curr = curr->next;
+    }
+    fputs("\n", file);
+
+    fclose(file);
     return FM_SUCCESS;
 }

@@ -217,7 +217,10 @@ void handleManualInput(Stack *stack)
 
 void handleSortMenu(Stack *stack) 
 {
-    int sortChoice = getSortChoice();
+    int sortChoice = 0;
+    
+    saveStackToFile("data.txt", stack, "w");
+    sortChoice = getSortChoice();
 
     if(sortChoice == -1) {
         fputs("\nКонец ввода. EOF", stderr);
@@ -230,6 +233,8 @@ void handleSortMenu(Stack *stack)
     else if (sortChoice == 2) {
         showMergeSort(stack);
     }
+
+    saveStackToFile("data.txt", stack, "a");
 }
 
 int askRepeat(void)
@@ -269,15 +274,44 @@ int askRepeat(void)
     }
 }
 
-int main(void)
+int main(int argc, char *argv[])
 {
     Stack myStack;
-    Stack s;
     int choice = 0;
     int run = 1;
 
     initStack(&myStack);
-    initStack(&s);
+
+    if (argc == 3 && strcmp(argv[1], "--file") == 0) {
+        FILE *fp = fopen(argv[2], "r");
+        int num = 0;
+
+        if (fp == NULL) {
+            fputs("Ошибка: не удалось открыть указанный файл\n", stderr);
+            return EXIT_FAILURE;
+        }
+
+        while (fscanf(fp, "%d", &num) == 1) {
+            push(&myStack, num);
+        }
+        fclose(fp);
+
+        fputs("Введенный ряд (до сортировки): ", stdout);
+        printStack(&myStack);
+
+        if (mergeSortStack(&myStack) != MERGE_SUCCESS) {
+            fputs("Ошибка сортировки\n", stderr);
+            freeStack(&myStack);
+            return EXIT_FAILURE;
+        }
+
+        fputs("Отсортированный ряд: ", stdout);
+        printStack(&myStack);
+
+        freeStack(&myStack);
+        return EXIT_SUCCESS;
+    }
+
     if (generateAllTestFiles(0) != 0) {
         fputs("Ошибка: не удалось создать testGenerate.txt\n", stderr);
         return EXIT_FAILURE;

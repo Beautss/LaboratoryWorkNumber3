@@ -1,18 +1,30 @@
-CC = gcc
-TARGET = lab3.exe
-
-SRC = main3.c generateNumbers.c stack.c parser.c insertionSort.c mergeSort.c fileManager.c
-OBJ = $(SRC:.c=.o)
-
 .PHONY: all clean
 
-all: $(TARGET)
-
-$(TARGET): $(OBJ)
-	$(CC) $(OBJ) -o $(TARGET)
-
-%.o: %.c
-	$(CC) -c $< -o $@
+all: lab3.exe
 
 clean:
-	del /Q *.o $(TARGET) 2>nul || true
+	del /f /q lab3.exe *.o
+
+main3.o: main3.c
+	gcc -c -o main3.o main3.c
+
+stack.o: stack.c
+	gcc -c -o stack.o stack.c
+
+insertionSort.o: insertionSort.c
+	gcc -c -o insertionSort.o insertionSort.c
+
+mergeSort.o: mergeSort.c
+	gcc -c -o mergeSort.o mergeSort.c
+
+fileManager.o: fileManager.c
+	gcc -c -o fileManager.o fileManager.c
+
+generateNumbers.o: generateNumbers.c
+	gcc -c -o generateNumbers.o generateNumbers.c
+
+parser.o: parser.c
+	gcc -c -o parser.o parser.c
+
+lab3.exe: main3.o stack.o insertionSort.o mergeSort.o fileManager.o generateNumbers.o parser.o
+	gcc -o lab3.exe main3.o stack.o insertionSort.o mergeSort.o fileManager.o generateNumbers.o parser.o

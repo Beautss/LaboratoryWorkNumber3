@@ -9,5 +9,5 @@
 
 int loadStackFromFile(const char *fileName, Stack *stack);
 int runBenchmarkToCsv(const char *csvFileName);
-
+int saveStackToFile(const char *fileName, const Stack *stack, const char *mode);
 #endif

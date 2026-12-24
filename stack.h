@@ -18,9 +18,10 @@ typedef struct {
 
 void initStack(Stack *stack);
 int isEmpty(const Stack *stack);
-int push(Stack *stack, int value);
-int pop(Stack *stack, int *outValue);
+int push(Stack *stack, Node *node);
+int pushValue(Stack *stack, int value);
+Node *pop(Stack *stack);
+Node *peek(const Stack *stack);
 void freeStack(Stack *stack);
-int peek(const Stack *stack, int *outValue);
 
 #endif

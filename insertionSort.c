@@ -4,8 +4,8 @@
 int insertionSortStack(Stack *stack)
 {
     Stack tempStack;
-    int currVal = 0;
-    int topVal = 0;
+    Node *currNode = NULL;
+    Node *topNode = NULL;
     
     if (stack == NULL) {
         return SORT_ERR_ARGS;
@@ -16,44 +16,25 @@ int insertionSortStack(Stack *stack)
     }
 
     initStack(&tempStack);
+
     while(!isEmpty(stack)) 
     {
-        pop(stack, &currVal);
+        currNode = pop(stack);
 
-        while (!isEmpty(&tempStack))
-        {
-            peek(&tempStack, &topVal);
-            if (topVal > currVal) 
-            {
-                pop(&tempStack, &topVal);
-                if (push(stack, topVal) != STACK_SUCCESS) 
-                {
-                    freeStack(&tempStack);
-                    freeStack(stack);
-                    return SORT_ERR_MEM;
-                }
-            }
-            else   
-            {
+        while (!isEmpty(&tempStack)) {
+            topNode = peek(&tempStack);
+            if (topNode->data > currNode->data) {
+                push(stack, pop(&tempStack));
+            } else {
                 break;
             }
         }
 
-        if (push(&tempStack, currVal) != STACK_SUCCESS) 
-        {
-            freeStack(&tempStack);
-            return SORT_ERR_MEM;
-        }
+        push(&tempStack, currNode);
     }
 
-    while (!isEmpty(&tempStack)) 
-    {
-        pop(&tempStack, &topVal);
-        if (push(stack, topVal) != STACK_SUCCESS) 
-        {
-            freeStack(&tempStack);
-            return SORT_ERR_MEM;
-        }   
+    while (!isEmpty(&tempStack)) {
+        push(stack, pop(&tempStack));
     }
 
     return SORT_SUCCESS;

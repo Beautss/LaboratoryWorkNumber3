@@ -292,7 +292,7 @@ int main(int argc, char *argv[])
         }
 
         while (fscanf(fp, "%d", &num) == 1) {
-            push(&myStack, num);
+            pushValue(&myStack, num);
         }
         fclose(fp);
 

@@ -42,7 +42,7 @@ int parseNumbersToStack(const char *line, Stack *stack)
             return PARSE_OVERFLOW;
         }
 
-        if (push(stack, (int)val) != STACK_SUCCESS) {
+        if (pushValue(stack, (int)val) != STACK_SUCCESS) {
             freeStack(stack);
             return PARSE_MEM_ERR;
         }

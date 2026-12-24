@@ -15,7 +15,7 @@ int loadStackFromFile(const char *fileName, Stack *stack)
     }
 
     while (fscanf(file, "%d", &val) == 1) {
-        if (push(stack, val) != STACK_SUCCESS) {
+        if (pushValue(stack, val) != STACK_SUCCESS) {
             fclose(file);
             freeStack(stack);
             return FM_ERR_MEM;

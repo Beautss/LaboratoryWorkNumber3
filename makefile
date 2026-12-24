@@ -1,4 +1,4 @@
-.PHONY: all clean
+.PHONY: all clean run
 
 all: lab3.exe
 
@@ -28,3 +28,6 @@ parser.o: parser.c
 
 lab3.exe: main3.o stack.o insertionSort.o mergeSort.o fileManager.o generateNumbers.o parser.o
 	gcc -o lab3.exe main3.o stack.o insertionSort.o mergeSort.o fileManager.o generateNumbers.o parser.o
+
+run: lab3.exe
+	lab3.exe

@@ -4,27 +4,19 @@
 int splitStack(Stack *source, Stack *left, Stack *right)
 {
     int turn = 0;
-    int val = 0;
+    Node *node = NULL;
 
     if (source == NULL || left == NULL || right == NULL) {
         return MERGE_ERR_ARGS;
     }
 
     while (!isEmpty(source)) {
-        pop(source, &val);
+        node = pop(source);
         if (turn == 0) {
-            if (push(left, val) != STACK_SUCCESS) {
-                freeStack(left);
-                freeStack(right);
-                return MERGE_ERR_MEM;
-            }
+            push(left, node);
             turn = 1;
         } else {
-            if (push(right, val) != STACK_SUCCESS) {
-                freeStack(left);
-                freeStack(right);
-                return MERGE_ERR_MEM;
-            }
+            push(right, node);
             turn = 0;
         }
     }
@@ -35,9 +27,8 @@ int splitStack(Stack *source, Stack *left, Stack *right)
 int mergeStacks(Stack *left, Stack *right, Stack *dest)
 {
     Stack temp;
-    int valL = 0;
-    int valR = 0;
-    int val = 0;
+    Node *nodeL = NULL;
+    Node *nodeR = NULL;
 
     if (left == NULL || right == NULL || dest == NULL) {
         return MERGE_ERR_ARGS;
@@ -46,54 +37,26 @@ int mergeStacks(Stack *left, Stack *right, Stack *dest)
     initStack(&temp);
 
     while (!isEmpty(left) && !isEmpty(right)) {
-        peek(left, &valL);
-        peek(right, &valR);
+        nodeL = peek(left);
+        nodeR = peek(right);
 
-        if (valL <= valR) {
-            pop(left, &valL);
-            if (push(&temp, valL) != STACK_SUCCESS) {
-                freeStack(&temp);
-                freeStack(left);
-                freeStack(right);
-                return MERGE_ERR_MEM;
-            }
+        if (nodeL->data <= nodeR->data) {
+            push(&temp, pop(left));
         } else {
-            pop(right, &valR);
-            if (push(&temp, valR) != STACK_SUCCESS) {
-                freeStack(&temp);
-                freeStack(left);
-                freeStack(right);
-                return MERGE_ERR_MEM;
-            }
+            push(&temp, pop(right));
         }
     }
 
     while (!isEmpty(left)) {
-        pop(left, &val);
-        if (push(&temp, val) != STACK_SUCCESS) {
-            freeStack(&temp);
-            freeStack(left);
-            freeStack(right);
-            return MERGE_ERR_MEM;
-        }
+        push(&temp, pop(left));
     }
 
     while (!isEmpty(right)) {
-        pop(right, &val);
-        if (push(&temp, val) != STACK_SUCCESS) {
-            freeStack(&temp);
-            freeStack(left);
-            freeStack(right);
-            return MERGE_ERR_MEM;
-        }
+        push(&temp, pop(right));
     }
 
     while (!isEmpty(&temp)) {
-        pop(&temp, &val);
-        if (push(dest, val) != STACK_SUCCESS) {
-            freeStack(&temp);
-            return MERGE_ERR_MEM;
-        }
+        push(dest, pop(&temp));
     }
 
     return MERGE_SUCCESS;
@@ -103,7 +66,7 @@ int mergeSortStack(Stack *stack)
 {
     Stack left;
     Stack right;
-    int first = 0;
+    Node *first = NULL;
     int status = MERGE_SUCCESS;
 
     if (stack == NULL) {
@@ -114,7 +77,7 @@ int mergeSortStack(Stack *stack)
         return MERGE_SUCCESS;
     }
 
-    pop(stack, &first);
+    pop(stack);
     if (isEmpty(stack)) {
         push(stack, first);
         return MERGE_SUCCESS;
@@ -131,18 +94,13 @@ int mergeSortStack(Stack *stack)
 
     status = mergeSortStack(&left);
     if (status != MERGE_SUCCESS) {
-        freeStack(&left);
-        freeStack(&right);
         return status;
     }
 
     status = mergeSortStack(&right);
     if (status != MERGE_SUCCESS) {
-        freeStack(&left);
-        freeStack(&right);
         return status;
     }
 
-    status = mergeStacks(&left, &right, stack);
-    return status;
+    return mergeStacks(&left, &right, stack);
 }

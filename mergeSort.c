@@ -77,7 +77,7 @@ int mergeSortStack(Stack *stack)
         return MERGE_SUCCESS;
     }
 
-    pop(stack);
+    first = pop(stack);
     if (isEmpty(stack)) {
         push(stack, first);
         return MERGE_SUCCESS;
